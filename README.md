@@ -1,11 +1,10 @@
 # PDF Number Analyzer
 
-This offline Python CLI finds the greatest literal number in a text-based PDF and the greatest value after applying natural-language scales such as thousands, millions, and billions.
+This offline Python CLI finds the greatest literal number in a text-based PDF and the greatest value after applying natural-language scales such as thousands, millions, and billions. Two answers are provided because the assignment had some ambiguous language around whether the greatest overall, or both the greatest raw and greatest contextual number were required.
 
 ## Requirements and setup
 
 - Python 3.11 or newer
-- No accounts, API keys, network services, OCR tools, or external APIs
 
 ```powershell
 python -m venv .venv
