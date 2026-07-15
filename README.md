@@ -27,6 +27,16 @@ Return only the greater of those two results:
 python -m pdf_number_analyzer .\FY25_Air_Force_Working_Capital_Fund.pdf --mode highest
 ```
 
+Choose how broad table headings interact with row labels:
+
+```powershell
+# Default: a row label that clearly signals another measurement dimension wins.
+python -m pdf_number_analyzer .\FY25_Air_Force_Working_Capital_Fund.pdf --context-policy semantic
+
+# Mechanical: the structurally scoped table heading applies to every eligible cell.
+python -m pdf_number_analyzer .\FY25_Air_Force_Working_Capital_Fund.pdf --context-policy literal
+```
+
 Standard output contains only the requested number or numbers, one per line. Provenance is logged separately to standard error. Use `--log-level WARNING` when provenance logs are not wanted.
 
 Expected supplied-document output for `--mode both`:
@@ -41,6 +51,8 @@ Expected output for `--mode highest`:
 ```text
 30704100000
 ```
+
+With `--context-policy literal`, the highest contextual value is `35110000000`: the page 13 heading applies to the `35,110` Civilian End Strength cell. The semantic policy leaves that count unscaled and selects `30,704.1` million in Total Revenue instead. This ambiguity is explicit rather than hidden in document-specific rules.
 
 ## Tests
 
@@ -60,10 +72,12 @@ pytest -m e2e
 
 The pipeline separates PDF extraction, number parsing, contextual scale resolution, maximum selection, and CLI presentation. Values use `Decimal`, and each candidate retains its page, source line, original token, multiplier, and scale evidence.
 
-Scale evidence is applied from narrowest to broadest: an inline suffix or word, a same-line heading, then a compatible page heading. Conservative exclusions prevent monetary table headings from multiplying fiscal years, percentages, quantities, manpower values, or fully written currency amounts in narrative prose.
+Scale evidence is applied from narrowest to broadest: an inline suffix or word, a same-line heading, then a leading page/table heading. Compact headings embedded in a row, such as `($M)`, apply only to that row instead of leaking into unrelated tables later on the page.
+
+The default semantic policy uses general measurement signals such as `strength`, `quantity`, `hours`, or `percent`; it contains no labels copied verbatim from the supplied document. The literal policy disables row-label compatibility filtering. For another document family, callers can construct a `ScalePolicy` with different regular-expression patterns and pass it to `analyze_pdf` without modifying extraction, parsing, or analysis code.
 
 ## Limitations
 
 - The PDF must contain extractable text; scanned image-only PDFs require an OCR stage that is intentionally outside this solution.
 - Number parsing assumes English-style separators (`1,234.56`).
-- Context resolution is an explainable heuristic. Ambiguous candidates remain unadjusted rather than receiving a speculative multiplier.
+- Structural heading scope and semantic row classification remain explainable heuristics. Choose the literal policy or supply a custom `ScalePolicy` when a document family uses different conventions.

@@ -16,6 +16,7 @@ class NumericCandidate:
     raw_value: Decimal
     page_number: int
     line: str
+    line_number: int
     start: int
     end: int
     inline_suffix: str | None = None
@@ -28,6 +29,7 @@ class ScaleEvidence:
     multiplier: Decimal
     source: str
     excerpt: str
+    unit: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

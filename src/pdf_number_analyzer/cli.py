@@ -9,6 +9,7 @@ from typing import Sequence
 from .analyzer import AnalysisError, analyze_pdf
 from .models import EvaluatedCandidate
 from .pdf_reader import PdfExtractionError
+from .policy import POLICIES, get_policy
 
 
 LOGGER = logging.getLogger("pdf_number_analyzer")
@@ -62,6 +63,15 @@ def build_parser() -> argparse.ArgumentParser:
         default="INFO",
         help="stderr provenance verbosity (default: INFO)",
     )
+    parser.add_argument(
+        "--context-policy",
+        choices=tuple(POLICIES),
+        default="semantic",
+        help=(
+            "semantic respects conflicting row-unit signals; literal applies a "
+            "scoped heading mechanically (default: semantic)"
+        ),
+    )
     return parser
 
 
@@ -69,7 +79,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(level=getattr(logging, args.log_level), format="%(levelname)s %(message)s")
     try:
-        result = analyze_pdf(args.pdf)
+        result = analyze_pdf(args.pdf, policy=get_policy(args.context_policy))
     except (PdfExtractionError, AnalysisError) as exc:
         LOGGER.error("%s", exc)
         return 2

@@ -24,9 +24,10 @@ NUMBER_PATTERN = re.compile(
 
 def parse_page(page: PageText) -> list[NumericCandidate]:
     candidates: list[NumericCandidate] = []
-    for raw_line in page.text.splitlines():
+    for line_number, raw_line in enumerate(page.text.splitlines(), start=1):
         line = " ".join(raw_line.split())
-        for match in NUMBER_PATTERN.finditer(line):
+        matches = list(NUMBER_PATTERN.finditer(line))
+        for match in matches:
             number = match.group("paren_number") or match.group("number")
             normalized = number.replace(",", "")
             if match.group("paren_number") or match.group("sign") == "-":
@@ -44,6 +45,7 @@ def parse_page(page: PageText) -> list[NumericCandidate]:
                     raw_value=value,
                     page_number=page.page_number,
                     line=line,
+                    line_number=line_number,
                     start=match.start(),
                     end=end,
                     inline_suffix=match.group("suffix"),

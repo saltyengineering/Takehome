@@ -23,7 +23,8 @@ The supplied document is `FY25_Air_Force_Working_Capital_Fund.pdf`. The solution
 - Use `Decimal` for parsed and adjusted numeric values. Do not use binary floating point for comparisons.
 - Keep extraction, token parsing, contextual scale resolution, analysis, and presentation in separate modules.
 - Every reported result must retain provenance: original token, page number, surrounding text, raw value, multiplier, adjusted value, and the reason/source for the multiplier.
-- Do not silently apply a page-level monetary multiplier to years, percentages, page numbers, quantities, or other clearly non-monetary labels. Inline units have priority over local/table/page guidance.
+- Do not add production rules containing exact labels copied from the supplied acceptance PDF. General measurement heuristics belong in a replaceable `ScalePolicy`; document-family tailoring must be supplied through that interface.
+- Inline units have priority over same-line and leading page/table guidance. Compact same-line headings must not leak into unrelated later sections.
 - Parenthesized values are negative in financial contexts. Preserve signs during parsing; “greatest” means the greatest signed value, not greatest magnitude.
 - The CLI must return a nonzero exit code and a useful error for missing, unreadable, encrypted, or textless PDFs.
 - Normal analysis of the supplied PDF must complete in under one minute on a typical development machine.
@@ -46,9 +47,9 @@ Use the narrowest reliable evidence first:
 1. inline unit or suffix attached to the number (`$9.6 billion`, `$6M`);
 2. the number's own line or table row/column context;
 3. a nearby table heading such as `(Dollars in Millions)`;
-4. a page-level heading, only when the candidate is compatible with that heading.
+4. a leading page/table heading, according to the selected compatibility policy.
 
-Record which rule was selected. If context is ambiguous, prefer no adjustment over an unjustified multiplier. Keep these rules data-driven and testable rather than embedding them in the CLI or PDF reader.
+Record which rule was selected. The default `semantic` policy uses general row-unit signals; the `literal` policy mechanically applies structurally scoped headings. Keep policy rules data-driven and testable rather than embedding them in the CLI or PDF reader.
 
 ## Testing requirements
 
